@@ -8,6 +8,7 @@ import {
   type SyncResponse,
   type TaskStatus,
 } from "@alcovia/core";
+import { storage } from "./storage";
 
 /**
  * The on-device store. Offline-first:
@@ -51,7 +52,7 @@ export class ClientStore {
 
   private load(clientName: string): Persisted {
     try {
-      const raw = localStorage.getItem(this.key);
+      const raw = storage.getItem(this.key);
       if (raw) return JSON.parse(raw) as Persisted;
     } catch {
       /* ignore */
@@ -62,7 +63,7 @@ export class ClientStore {
 
   private persist() {
     const p: Persisted = { node: this.node, log: this.log, cursor: this.cursor };
-    localStorage.setItem(this.key, JSON.stringify(p));
+    storage.setItem(this.key, JSON.stringify(p));
     for (const l of this.listeners) l();
   }
 
