@@ -1,0 +1,16 @@
+{
+  "name": "alcovia-offline-first",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Offline-first focus sessions + syllabus progress with multi-device sync and n8n automation",
+  "workspaces": ["packages/*"],
+  "scripts": {
+    "test:core": "node --import tsx packages/core/test/convergence.test.ts",
+    "server": "node --import tsx packages/server/src/index.ts",
+    "app": "cd packages/app && npm run web"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
