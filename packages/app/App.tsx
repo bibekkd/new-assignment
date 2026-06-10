@@ -31,6 +31,18 @@ const STATUS_LABEL: Record<TaskStatus, string> = {
   done: "Done",
 };
 
+/** Per-status badge color so task status is readable at a glance on dark bg. */
+function statusBadgeStyle(status: TaskStatus) {
+  switch (status) {
+    case "done":
+      return { backgroundColor: "#1f9d55" };
+    case "in_progress":
+      return { backgroundColor: "#d97706" };
+    default:
+      return { backgroundColor: "#475569" };
+  }
+}
+
 export default function App() {
   const clientName = useMemo(getClientName, []);
   const storeRef = useRef<ClientStore | null>(null);
@@ -340,9 +352,10 @@ function Syllabus({
               {(grouped[subj.subjectId]?.[ch.chapterId] ?? []).map((t) => (
                 <View key={t.taskId} style={styles.taskRow}>
                   <Pressable style={styles.taskMain} onPress={() => cycle(t.taskId)}>
-                    <Text>
-                      [{STATUS_LABEL[t.status]}] {t.title}
-                    </Text>
+                    <View style={[styles.statusBadge, statusBadgeStyle(t.status)]}>
+                      <Text style={styles.statusBadgeText}>{STATUS_LABEL[t.status]}</Text>
+                    </View>
+                    <Text style={styles.taskTitle}>{t.title}</Text>
                   </Pressable>
                   <Pressable style={styles.delBtn} onPress={() => del(t.taskId)}>
                     <Text style={styles.delText}>delete</Text>
@@ -413,16 +426,26 @@ const styles = StyleSheet.create({
   chipOn: { backgroundColor: "#2563eb" },
   chipText: { color: "#cbd5e1" },
   chipTextOn: { color: "#fff", fontWeight: "700" },
-  timer: { color: "#fff", fontSize: 48, fontWeight: "800", textAlign: "center", marginVertical: 8 },
+  timer: {
+    color: "#fff",
+    fontSize: 56,
+    fontWeight: "800",
+    textAlign: "center",
+    paddingVertical: 24,
+    letterSpacing: 2,
+  },
   logBox: { backgroundColor: "#0b0f18", borderRadius: 8, padding: 8, marginTop: 8, maxHeight: 180 },
   logLine: { color: "#7ee787", fontSize: 11, fontFamily: Platform.OS === "web" ? "monospace" : undefined },
   subjBlock: { marginBottom: 10 },
   subjTitle: { color: "#fbbf24", fontWeight: "700", fontSize: 15 },
   chapBlock: { marginLeft: 8, marginTop: 4 },
   chapTitle: { color: "#cbd5e1", fontSize: 13, marginBottom: 2 },
-  taskRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: "#222c40", borderRadius: 6, paddingHorizontal: 8, paddingVertical: 6, marginVertical: 2 },
-  taskMain: { flex: 1 },
+  taskRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: "#222c40", borderRadius: 6, paddingHorizontal: 10, paddingVertical: 10, marginVertical: 3 },
+  taskMain: { flex: 1, flexDirection: "row", alignItems: "center", gap: 8 },
+  taskTitle: { color: "#e8edf5", fontSize: 14, flexShrink: 1 },
+  statusBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 12 },
+  statusBadgeText: { color: "#fff", fontSize: 11, fontWeight: "700" },
   delBtn: { paddingHorizontal: 8, paddingVertical: 4 },
-  delText: { color: "#f87171", fontSize: 12 },
+  delText: { color: "#f87171", fontSize: 12, fontWeight: "600" },
   reward: { color: "#e8edf5", fontSize: 16, marginVertical: 2 },
 });
