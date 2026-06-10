@@ -3,3 +3,6 @@ dist
 .DS_Store
 data.json
 *.log
+VIDEO_SCRIPT.md
+PLANNING.md
+.gemini
