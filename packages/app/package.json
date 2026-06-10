@@ -1,0 +1,23 @@
+{
+  "name": "@alcovia/app",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "web": "expo start --web --port 8081",
+    "start": "expo start"
+  },
+  "dependencies": {
+    "@alcovia/core": "*",
+    "expo": "~52.0.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-native": "0.76.5",
+    "react-native-web": "~0.19.13"
+  },
+  "devDependencies": {
+    "@expo/metro-runtime": "~4.0.0",
+    "babel-preset-expo": "~12.0.0",
+    "@types/react": "~18.3.12",
+    "typescript": "^5.7.2"
+  }
+}
