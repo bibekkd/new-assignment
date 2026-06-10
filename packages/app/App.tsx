@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Platform,
   Pressable,
+  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
@@ -110,7 +111,7 @@ export default function App() {
   const isDesktop = width > 800;
 
   return (
-    <View style={styles.appContainer}>
+    <SafeAreaView style={styles.appContainer}>
       <ScrollView style={styles.scrollPage} contentContainerStyle={styles.scrollContent}>
         <Header clientName={clientName} node={store.node} online={online} />
 
@@ -147,7 +148,7 @@ export default function App() {
         }}
         serverUrl={SERVER_URL}
       />
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -613,8 +614,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    padding: 20,
-    paddingBottom: 120, // Safe padding for collapsed/expanded bottom dev console
+    padding: 16,
+    paddingTop: Platform.OS === "web" ? 35 : 12, // Clears dynamic island/notch on Web mobile
+    paddingBottom: 140, // Safe padding for collapsed/expanded bottom dev console
   },
 
   // Header styles
@@ -1108,7 +1110,8 @@ const styles = StyleSheet.create({
     backgroundColor: THEME.surface,
     borderTopWidth: 1,
     borderTopColor: THEME.border,
-    paddingVertical: 12,
+    paddingTop: 12,
+    paddingBottom: Platform.OS === "web" ? 24 : 12, // Extra padding for Web home swipe indicator
     paddingHorizontal: 20,
     flexDirection: "row",
     justifyContent: "space-between",
@@ -1168,7 +1171,8 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: THEME.border,
     padding: 16,
-    height: 320,
+    paddingBottom: Platform.OS === "web" ? 28 : 16, // Safe bottom padding for Web home swipe indicator
+    height: Platform.OS === "web" ? 340 : 320,
     elevation: 20,
     gap: 12,
   },
