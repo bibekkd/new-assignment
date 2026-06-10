@@ -266,7 +266,7 @@ function FocusSessions({
   return (
     <Card title="Feature A — Focus session">
       {!running ? (
-        <View>
+        <View style={styles.focusBody}>
           <Text style={styles.dim}>Choose target, then Start. Works offline.</Text>
           <View style={styles.row}>
             {DURATIONS.map((d) => (
@@ -279,17 +279,17 @@ function FocusSessions({
               </Pressable>
             ))}
           </View>
-          <Pressable style={[styles.btn, styles.btnGreen]} onPress={start}>
+          <Pressable style={[styles.btn, styles.btnGreen, styles.focusAction]} onPress={start}>
             <Text style={styles.btnText}>Start focus</Text>
           </Pressable>
         </View>
       ) : (
-        <View>
+        <View style={styles.focusBody}>
           <Text style={styles.timer}>{fmt(remaining)}</Text>
           <Text style={styles.dim}>
             Leaving/backgrounding this tab &gt; {GRACE_MS / 1000}s fails the session.
           </Text>
-          <Pressable style={[styles.btn, styles.btnRed]} onPress={giveUp}>
+          <Pressable style={[styles.btn, styles.btnRed, styles.focusAction]} onPress={giveUp}>
             <Text style={styles.btnText}>Give up</Text>
           </Pressable>
         </View>
@@ -415,13 +415,15 @@ const styles = StyleSheet.create({
   dim: { color: "#9aa4b2", fontSize: 12, marginTop: 4 },
   card: { backgroundColor: "#1a2233", borderRadius: 12, padding: 14, marginBottom: 14 },
   cardTitle: { color: "#e8edf5", fontSize: 16, fontWeight: "700", marginBottom: 8 },
-  row: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginVertical: 6 },
+  row: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   btn: { paddingVertical: 10, paddingHorizontal: 14, borderRadius: 8 },
   btnText: { color: "#fff", fontWeight: "600" },
   btnGreen: { backgroundColor: "#1f9d55" },
   btnRed: { backgroundColor: "#c0392b" },
   btnBlue: { backgroundColor: "#2563eb" },
   btnGray: { backgroundColor: "#374151" },
+  focusBody: { gap: 14, paddingVertical: 4 },
+  focusAction: { paddingVertical: 14, alignItems: "center" },
   chip: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 20, backgroundColor: "#2a3346" },
   chipOn: { backgroundColor: "#2563eb" },
   chipText: { color: "#cbd5e1" },
