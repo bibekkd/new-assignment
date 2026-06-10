@@ -1,0 +1,113 @@
+{
+  "id": "alcovia-focus-success",
+  "name": "Alcovia — Focus Success Notification (idempotent)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "focus-success",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook: focus-success",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "alcovia-focus-success"
+    },
+    {
+      "parameters": {
+        "jsCode": "// IDEMPOTENCY GATE.\n// The backend already fires once per session, but the spec requires n8n to be\n// independently exactly-once: the same session may be replayed or arrive from\n// both devices. We dedupe on the STABLE sessionId / idempotencyKey, never on\n// wall-clock time, using n8n's persistent workflow static data as a seen-set.\n\nconst staticData = $getWorkflowStaticData('global');\nif (!staticData.seenSessionIds) staticData.seenSessionIds = {};\n\nconst body = $input.first().json.body || $input.first().json;\nconst key = body.idempotencyKey || body.sessionId;\n\nif (!key) {\n  return [{ json: { ...body, _dedupe: 'no-key', isNew: false } }];\n}\n\nif (staticData.seenSessionIds[key]) {\n  // Already notified for this session — short-circuit, send nothing.\n  return [{ json: { ...body, sessionId: key, isNew: false, _dedupe: 'duplicate' } }];\n}\n\n// First time we've seen this session — record it and mark as new.\nstaticData.seenSessionIds[key] = true;\nreturn [{ json: { ...body, sessionId: key, isNew: true, _dedupe: 'first' } }];"
+      },
+      "id": "dedupe-gate",
+      "name": "Dedupe on sessionId",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "typeValidation": "strict" },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "is-new-condition",
+              "leftValue": "={{ $json.isNew }}",
+              "rightValue": true,
+              "operator": { "type": "boolean", "operation": "true", "singleValue": true }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "if-new",
+      "name": "If new session",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [720, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:4000/mock-sink",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ sessionId: $json.sessionId, studentId: $json.studentId, streak: $json.streak, coins: $json.coins, coinsEarned: $json.coinsEarned, todayFocusMinutes: $json.todayFocusMinutes, message: $json.message, via: 'n8n' }) }}",
+        "options": {}
+      },
+      "id": "send-notification",
+      "name": "Send notification (mock sink)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [960, 220]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, fired: true, sessionId: $json.sessionId }) }}",
+        "options": {}
+      },
+      "id": "respond-fired",
+      "name": "Respond: fired",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1200, 220]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, fired: false, reason: 'duplicate session, already notified', sessionId: $json.sessionId }) }}",
+        "options": {}
+      },
+      "id": "respond-skipped",
+      "name": "Respond: skipped (duplicate)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [960, 420]
+    }
+  ],
+  "connections": {
+    "Webhook: focus-success": {
+      "main": [[{ "node": "Dedupe on sessionId", "type": "main", "index": 0 }]]
+    },
+    "Dedupe on sessionId": {
+      "main": [[{ "node": "If new session", "type": "main", "index": 0 }]]
+    },
+    "If new session": {
+      "main": [
+        [{ "node": "Send notification (mock sink)", "type": "main", "index": 0 }],
+        [{ "node": "Respond: skipped (duplicate)", "type": "main", "index": 0 }]
+      ]
+    },
+    "Send notification (mock sink)": {
+      "main": [[{ "node": "Respond: fired", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "pinData": {},
+  "meta": { "instanceId": "alcovia-takehome" },
+  "tags": [{ "name": "alcovia" }]
+}
